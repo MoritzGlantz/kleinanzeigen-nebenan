@@ -18,6 +18,20 @@
   const go = $('go');
   const openTab = (url) => { chrome.tabs.create({ url }); window.close(); };
 
+  // Firefox: Zugriff auf die Seiten kann man der Erweiterung entziehen – dann erst wieder erlauben lassen
+  const origins = chrome.runtime.getManifest().host_permissions;
+  if (!(await chrome.permissions.contains({ origins }))) {
+    go.textContent = 'Zugriff auf kleinanzeigen.de und nebenan.de erlauben';
+    $('msg').textContent = 'Ohne diesen Zugriff kann die Erweiterung keine Anzeigen lesen oder Formulare ausfüllen.';
+    go.onclick = async () => {
+      if (await chrome.permissions.request({ origins })) {
+        $('msg').textContent = 'Danke! Bitte offene Tabs von kleinanzeigen.de und nebenan.de einmal neu laden (F5).';
+        go.hidden = true;
+      }
+    };
+    return;
+  }
+
   if (!open) {
     go.textContent = 'Kleinanzeigen: Meine Anzeigen öffnen';
     go.onclick = () => openTab('https://www.kleinanzeigen.de/m-meine-anzeigen.html');

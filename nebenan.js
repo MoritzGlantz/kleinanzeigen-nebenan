@@ -368,7 +368,7 @@
       const pubName = pub ? norm(pub.innerText || pub.value || pub.getAttribute('aria-label')) || 'Erstellen' : 'Erstellen';
       setStatus(`„${ad.title}": ${report}\nBitte prüfen (ggf. Kategorie wählen) und auf „${pubName}" klicken${pub ? ' (gelb umrandet)' : ''}.\nWenn die Anzeige online ist: hier auf „Ist veröffentlicht" klicken.`);
     } catch (e) {
-      if (alive()) setStatus(`Abgebrochen: ${e.message}\nTipp: „Formular-Info kopieren" und an Claude schicken.`);
+      if (alive()) setStatus(`Abgebrochen: ${e.message}\nTipp: „Formular-Info kopieren" und mit kurzer Beschreibung als Fehlerbericht melden.`);
     } finally {
       if (alive()) setRunning(false);
     }
