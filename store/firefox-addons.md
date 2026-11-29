@@ -17,9 +17,11 @@ Vorher lokal testen: Firefox → `about:debugging#/runtime/this-firefox` →
   (Zusammenfassung = Kurzbeschreibung, höchstens 250 Zeichen)
 - **Kategorie:** Shopping
 - **Schlagwörter:** kleinanzeigen, nebenan, marktplatz, verkaufen, verschenken, nachbarschaft
-- **Lizenz:** bitte festlegen (z. B. MIT) und als `LICENSE` ins Repository legen
-- **Support-Website:** GitHub-Repository („Issues“)
-- **Datenschutzerklärung:** Text aus [DATENSCHUTZ.md](../DATENSCHUTZ.md) einfügen
+- **Lizenz:** MIT (siehe `LICENSE`)
+- **Homepage:** https://github.com/MoritzGlantz/kleinanzeigen-nebenan
+- **Support-Website:** https://github.com/MoritzGlantz/kleinanzeigen-nebenan/issues
+- **Support-E-Mail:** leer lassen
+- **Datenschutzerklärung:** Text aus [DATENSCHUTZ.md](../DATENSCHUTZ.md) einfügen (ohne die Überschrift)
 
 ## Hinweise für die Prüfer (Notes to Reviewer)
 

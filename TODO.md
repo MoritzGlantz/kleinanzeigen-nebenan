@@ -5,12 +5,12 @@
 - [x] **Nur einzelne einlesen:** Auswahlfenster mit Häkchen (0.7.0)
 
 ## Vor der ersten Veröffentlichung
-- [ ] Name festlegen (Vorschlag: „Anzeigen-Umzug für nebenan.de“) und in `manifest.json` eintragen
-- [ ] Kontakt in `DATENSCHUTZ.md` eintragen
-- [ ] Lizenz festlegen und als `LICENSE` ablegen
-- [ ] GitHub-Repository öffentlich machen (für Datenschutz-Link und Fehlerberichte)
-- [ ] In Firefox testen (`about:debugging` → Temporäres Add-on laden)
-- [ ] In Chrome mit der aktuellen Version einmal komplett durchtesten
+- [x] Name: bleibt „Kleinanzeigen → nebenan.de“
+- [x] Kontakt in `DATENSCHUTZ.md` (GitHub-Issues)
+- [x] Lizenz: MIT
+- [x] GitHub-Repository öffentlich (Datenschutz-Link und Fehlerberichte)
+- [x] In Firefox getestet
+- [x] In Chrome getestet
 - [ ] Screenshots machen, 1280 × 800 (siehe `store/beschreibung.md`)
 
 ## Erste Veröffentlichung (von Hand, geht nicht per API)

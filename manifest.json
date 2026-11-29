@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Kleinanzeigen → nebenan.de",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Übernimmt deine Anzeigen von kleinanzeigen.de in den nebenan.de-Marktplatz: Titel, Text, Preis und alle Bilder. Lokal, ohne Konto.",
+  "homepage_url": "https://github.com/MoritzGlantz/kleinanzeigen-nebenan",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",

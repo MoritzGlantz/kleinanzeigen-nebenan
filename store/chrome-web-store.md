@@ -10,7 +10,9 @@ Hochladen: `node build.mjs`, dann `dist/chrome-<version>.zip` im
 - **Symbol:** wird aus dem Paket übernommen (`icons/icon-128.png`)
 - **Kleine Werbekachel 440 × 280:** [promo-440x280.png](promo-440x280.png)
 - **Screenshots:** siehe [beschreibung.md](beschreibung.md)
-- **Website / Support:** GitHub-Repository (muss dafür öffentlich sein), Fehlerberichte über „Issues“
+- **Website:** https://github.com/MoritzGlantz/kleinanzeigen-nebenan
+- **Support-URL:** https://github.com/MoritzGlantz/kleinanzeigen-nebenan/issues
+- **Händlerstatus (EU):** „nicht gewerblich“ (kostenloses Privatprojekt)
 
 ## Datenschutz-Tab
 
@@ -34,4 +36,4 @@ Hochladen: `node build.mjs`, dann `dist/chrome-<version>.zip` im
 Alles bleibt in `chrome.storage.local` auf dem Gerät des Nutzers und wird nie an den Entwickler oder Dritte übertragen.
 Alle drei Bestätigungen ankreuzen (kein Verkauf, keine zweckfremde Nutzung, keine Kreditwürdigkeitsprüfung).
 
-**Datenschutzerklärung (URL):** Link auf [DATENSCHUTZ.md](../DATENSCHUTZ.md) im öffentlichen GitHub-Repository.
+**Datenschutzerklärung (URL):** https://github.com/MoritzGlantz/kleinanzeigen-nebenan/blob/main/DATENSCHUTZ.md

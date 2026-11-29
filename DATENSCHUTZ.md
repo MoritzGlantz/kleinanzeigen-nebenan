@@ -34,4 +34,4 @@ In der Liste auf nebenan.de entfernst du einzelne Anzeigen mit „Entfernen“ o
 Wenn du die Erweiterung deinstallierst, löscht der Browser alle gespeicherten Daten.
 
 ## Kontakt
-[Name und E-Mail-Adresse des Entwicklers eintragen]
+Moritz Glantz – Fragen und Fehlerberichte bitte über GitHub: <https://github.com/MoritzGlantz/kleinanzeigen-nebenan/issues>

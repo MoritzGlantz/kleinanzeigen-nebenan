@@ -320,7 +320,7 @@
     const alive = () => myRun === runId;
     pending = null;
     showDone(null);
-    $('.diag').hidden = true;
+    $('.report').hidden = true;
     setRunning(true);
     try {
       const steps = STEPS.map((s) => ({ ...s, re: typeof s.match === 'function' ? s.match(ad) : s.match }));
@@ -378,7 +378,7 @@
     } catch (e) {
       if (alive()) {
         setStatus(`Abgebrochen: ${e.message}\nDu kannst das Formular selbst öffnen, dann mache ich weiter. Klappt es nicht, hilft ein Fehlerbericht.`);
-        $('.diag').hidden = false;
+        $('.report').hidden = false;
       }
     } finally {
       if (alive()) setRunning(false);
@@ -446,7 +446,7 @@
       }))
       .filter((m) => m.options.length > 1);
     await navigator.clipboard.writeText(JSON.stringify({ path: location.pathname, dialog: root !== document, descField, saved, menus, items }, null, 1));
-    setStatus('Fehlerinfo in die Zwischenablage kopiert (nur Beschriftungen, keine eingegebenen Texte). Bitte mit kurzer Beschreibung als Fehlerbericht melden.');
+    setStatus('Fehlerinfo in die Zwischenablage kopiert (nur Beschriftungen, keine eingegebenen Texte). Über „Fehlerbericht schreiben“ einfügen und kurz beschreiben, was passiert ist.');
   }
 
   // ---------- Oberfläche (Shadow DOM, damit die Seite sie nicht verdeckt oder entfernt) ----------
@@ -474,8 +474,10 @@
     .lhead .link { color: #555; }
     .lhead .link[hidden] { display: none; }
     .opt input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: #1f6f4a; }
-    .diag { display: block; margin: -2px 0 8px; }
-    .diag[hidden] { display: none; }
+    .report { display: flex; gap: 14px; flex-wrap: wrap; margin: -2px 0 8px; }
+    .report[hidden] { display: none; }
+    a.link { font-size: 13px; }
+    a:focus-visible { outline: 3px solid #e8a400; outline-offset: 2px; }
     ul { list-style: none; margin: 0; padding: 0; }
     .row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 8px 0; border-top: 1px solid #ddd; }
     .row.done .t { text-decoration: line-through; color: #555; }
@@ -509,7 +511,10 @@
       <label class="opt"><input type="checkbox" class="auto"> Nach dem Abhaken automatisch die nächste übernehmen</label>
       <div class="status" role="status" aria-live="polite">Ich fülle das Formular aus. Du prüfst, klickst auf „Erstellen“ und hakst die Anzeige danach hier ab.</div>
       <button type="button" class="donebtn" hidden></button>
-      <button type="button" class="link diag" hidden>Fehlerinfo kopieren</button>
+      <div class="report" hidden>
+        <button type="button" class="link diag">Fehlerinfo kopieren</button>
+        <a class="link" href="https://github.com/MoritzGlantz/kleinanzeigen-nebenan/issues" target="_blank" rel="noopener">Fehlerbericht schreiben (öffnet neuen Tab)</a>
+      </div>
       <div class="lhead">
         <h3 id="kn-lh">Deine Anzeigen</h3>
         <button type="button" class="link clear" hidden>Alle entfernen</button>

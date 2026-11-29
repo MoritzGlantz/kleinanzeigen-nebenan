@@ -1,4 +1,4 @@
-# Kleinanzeigen → nebenan.de (Chrome-Erweiterung) – Version 0.7.0
+# Kleinanzeigen → nebenan.de (Chrome-Erweiterung) – Version 0.7.1
 
 Überträgt deine Anzeigen von kleinanzeigen.de in den nebenan.de-Marktplatz.
 Du prüfst am Ende nur noch das ausgefüllte Formular und klickst auf „Erstellen“.
@@ -51,8 +51,12 @@ Alle Knöpfe sind per Tab erreichbar und haben einen sichtbaren Fokusrahmen.
 Escape schließt das Fenster auf nebenan.de. Meldungen werden von Screenreadern vorgelesen,
 und alle Knöpfe in der Liste nennen für Screenreader den Titel der Anzeige.
 
+## Lizenz
+MIT, siehe [LICENSE](LICENSE).
+
 ## Wenn etwas nicht erkannt wird
 Bricht die Erweiterung ab, erscheint im Fenster **„Fehlerinfo kopieren“**.
 Das kopiert nur die Beschriftungen von Knöpfen und Feldern, keine eingegebenen Werte.
-Den Text mit einer kurzen Beschreibung als Fehlerbericht melden (GitHub → Issues), dann wird die Erkennung angepasst.
+Daneben öffnet **„Fehlerbericht schreiben“** die [Fehlerberichte auf GitHub](https://github.com/MoritzGlantz/kleinanzeigen-nebenan/issues).
+Dort den kopierten Text mit einer kurzen Beschreibung einfügen, dann wird die Erkennung angepasst.
 Selbst anpassen geht oben in `nebenan.js` (`STEPS`, `SELECTORS`).
