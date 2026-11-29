@@ -473,7 +473,6 @@
     .lhead h3 { margin: 0 0 2px; }
     .lhead[hidden] { display: none; }
     .lhead .link { color: #555; }
-    .lhead .link[hidden] { display: none; }
     .opt[hidden] { display: none; }
     .opt input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: #1f6f4a; }
     .report { display: flex; gap: 14px; flex-wrap: wrap; margin: -2px 0 8px; }
@@ -519,7 +518,10 @@
   `;
   const host = document.createElement('div');
   const sh = host.attachShadow({ mode: 'open' });
-  sh.innerHTML = `<style>${UI_STYLE}</style>
+  // Styles per textContent, das HTML ist rein statisch (kein innerHTML mit eingesetzten Werten)
+  const uiStyle = document.createElement('style');
+  uiStyle.textContent = UI_STYLE;
+  sh.innerHTML = `
     <div class="tip" id="kn-tip" hidden><p>Hier übernimmst du deine gemerkten Kleinanzeigen auf nebenan.de.</p><button type="button">Verstanden</button></div>
     <button type="button" class="fab" aria-expanded="false" aria-controls="kn-panel"></button>
     <section class="panel" id="kn-panel" aria-labelledby="kn-h" hidden>
@@ -537,10 +539,11 @@
       </div>
       <div class="lhead">
         <h3 id="kn-lh">Deine Anzeigen</h3>
-        <button type="button" class="link clear" hidden>Alle entfernen</button>
+        <button type="button" class="link clear">Alle entfernen</button>
       </div>
       <ul class="list" aria-labelledby="kn-lh"></ul>
     </section>`;
+  sh.prepend(uiStyle);
   const $ = (s) => sh.querySelector(s);
   const mount = () => { if (!host.isConnected) document.documentElement.appendChild(host); };
   mount();

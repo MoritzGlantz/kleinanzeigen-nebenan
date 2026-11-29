@@ -19,6 +19,8 @@ const FIREFOX = {
     strict_min_version: '140.0',
     data_collection_permissions: { required: ['none'] },
   },
+  // Firefox für Android kennt data_collection_permissions erst ab Version 142
+  gecko_android: { strict_min_version: '142.0' },
 };
 
 const base = JSON.parse(readFileSync('manifest.json', 'utf8'));

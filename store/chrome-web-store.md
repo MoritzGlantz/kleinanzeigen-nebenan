@@ -3,6 +3,9 @@
 Hochladen: `node build.mjs`, dann `dist/chrome-<version>.zip` im
 [Developer Dashboard](https://chrome.google.com/webstore/devconsole) hochladen (einmalig 5 $ Gebühr).
 
+Item-ID: `djhopihhdmiallohfaenaampcibeglpj`
+Store-Seite (nach Freigabe): https://chromewebstore.google.com/detail/djhopihhdmiallohfaenaampcibeglpj
+
 ## Store-Eintrag
 - **Beschreibung:** siehe [beschreibung.md](beschreibung.md)
 - **Kategorie:** Lifestyle › Shopping (alternativ: Produktivität › Tools)

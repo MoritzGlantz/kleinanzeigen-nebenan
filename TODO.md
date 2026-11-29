@@ -14,9 +14,8 @@
 - [x] Screenshots (`store/screenshots/`)
 
 ## Erste Veröffentlichung (von Hand, geht nicht per API)
-- [ ] **Chrome:** Im Developer Dashboard 2-Schritt-Bestätigung fürs Google-Konto prüfen,
-      neues Element anlegen, `dist/chrome-*.zip` hochladen, Texte aus `store/chrome-web-store.md` eintragen, einreichen.
-      Die Erweiterungs-ID (Item-ID) und Publisher-ID notieren.
+- [x] **Chrome:** 0.8.0 zur Prüfung eingereicht (29.11.2026). Item-ID: `djhopihhdmiallohfaenaampcibeglpj`
+- [ ] Chrome: Publisher-ID notieren (für das Update-Skript)
 - [ ] **Firefox:** Im Developer Hub `dist/firefox-*.zip` hochladen („Auf dieser Website“),
       Texte aus `store/firefox-addons.md` eintragen, einreichen.
       (Alternativ per `web-ext sign --channel listed --amo-metadata …`, legt den Eintrag ebenfalls an.)
