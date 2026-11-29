@@ -40,11 +40,12 @@ Alles bleibt in deinem Browser. Es gibt keinen Server, kein Konto, keine Statist
 
 Hinweis: Dies ist kein offizielles Angebot von Kleinanzeigen oder nebenan.de und steht in keiner Verbindung zu diesen Unternehmen.
 
-## Screenshots (noch zu machen)
-Am besten 1280 × 800 Pixel, 3 bis 5 Stück:
-1. „Meine Anzeigen“ auf kleinanzeigen.de mit dem Auswahlfenster.
-2. nebenan.de mit ausgefülltem Formular, gelb umrandetem „Erstellen“ und offenem Fenster der Erweiterung.
-3. Das Fenster mit der Liste (offene und erledigte Anzeigen).
-4. Das Popup mit der Kurzanleitung.
+## Screenshots
+In `store/screenshots/`, je 1280 × 800 Pixel, in dieser Reihenfolge hochladen:
+1. `1-auswahl.png` – Anzeigen auswählen (Auswahlfenster)
+2. `2-ausfuellen.png` – Formular wird ausgefüllt (Fenster auf nebenan.de mit Statusmeldung)
+3. `3-liste.png` – Alles im Blick (Liste mit abgehakten Anzeigen)
+4. `4-popup.png` – Kurzanleitung im Popup
 
-Vorher fremde Namen, Gesichter und Adressen unkenntlich machen.
+Sie zeigen die echte Oberfläche der Erweiterung mit erfundenen Beispielanzeigen auf neutralem Hintergrund,
+nicht die Websites von Kleinanzeigen oder nebenan.de.

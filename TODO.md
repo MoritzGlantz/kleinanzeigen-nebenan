@@ -11,7 +11,7 @@
 - [x] GitHub-Repository öffentlich (Datenschutz-Link und Fehlerberichte)
 - [x] In Firefox getestet
 - [x] In Chrome getestet
-- [ ] Screenshots machen, 1280 × 800 (siehe `store/beschreibung.md`)
+- [x] Screenshots (`store/screenshots/`)
 
 ## Erste Veröffentlichung (von Hand, geht nicht per API)
 - [ ] **Chrome:** Im Developer Dashboard 2-Schritt-Bestätigung fürs Google-Konto prüfen,
