@@ -1,4 +1,4 @@
-# Kleinanzeigen → nebenan.de (Chrome-Erweiterung) – Version 0.6.0
+# Kleinanzeigen → nebenan.de (Chrome-Erweiterung) – Version 0.7.0
 
 Überträgt deine Anzeigen von kleinanzeigen.de in den nebenan.de-Marktplatz.
 Du prüfst am Ende nur noch das ausgefüllte Formular und klickst auf „Erstellen“.
@@ -24,32 +24,35 @@ Texte und Angaben für die Stores liegen im Ordner `store/`, die Datenschutzerkl
 
 ## Ablauf
 1. **Kleinanzeigen:** „Meine Anzeigen“ öffnen, ganz nach unten scrollen
-   → **„Alle für nebenan.de merken“**. Automatisch übersprungen werden reservierte Anzeigen,
+   → **„Anzeigen für nebenan.de auswählen“**. Es öffnet sich eine Liste aller gefundenen Anzeigen:
+   Neue sind vorausgewählt, schon gemerkte nicht (anhaken = aktualisieren).
+   Mit „Nur neue“, „Alle“ und „Keine“ wählst du schnell aus. Übersprungen werden reservierte Anzeigen,
    Gesuche, Entwürfe und pausierte oder deaktivierte Anzeigen. Es werden alle Bilder übernommen.
-   Schon gemerkte Anzeigen werden nicht noch einmal eingelesen, du kannst also jederzeit
-   erneut klicken, um nur neue Anzeigen hinzuzufügen. Hast du eine Anzeige geändert, öffne sie
-   und klick dort auf **„Für nebenan.de merken“**, dann wird sie aktualisiert.
-2. **nebenan.de:** angemeldet die Startseite öffnen → unten rechts **„Kleinanzeigen: n offen“**
+   Während des Einlesens wird der Knopf zu **„Abbrechen“**. Was bis dahin eingelesen ist, bleibt gemerkt.
+   Eine einzelne Anzeige kannst du auch auf ihrer eigenen Seite mit **„Für nebenan.de merken“** merken.
+2. **nebenan.de:** angemeldet öffnen → unten rechts **„Kleinanzeigen: n offen“**
    (oder das Symbol in der Chrome-Leiste) → **„▶ Nächste Anzeige übernehmen“**.
    Die Erweiterung klickt „Was möchtest du mitteilen?“ → Angebot → Verkaufe (bzw. Verschenke)
    und füllt Titel, Beschreibung, Preis (nur die Zahl) und Bilder aus.
    Der Knopf zum Veröffentlichen wird **gelb umrandet** und im Fenster mit Namen genannt.
-3. **Du:** prüfen, bei Bedarf Kategorie wählen → **Erstellen**.
-   Ist die Anzeige wirklich online, klickst du im Fenster auf **„✓ Ist veröffentlicht“**
-   (oder in der Liste auf ✓). Erst dann wird sie abgehakt, und die nächste wird übernommen.
-   Das automatische Weitermachen lässt sich im Fenster abschalten. Mit ↺ machst du ein Abhaken rückgängig.
-   ✕ entfernt eine Anzeige aus der Liste (mit Rückfrage).
+3. **Du:** prüfen, Kategorie wählen → **Erstellen**.
+   Ist die Anzeige wirklich online, klickst du im Fenster auf **„✓ Als veröffentlicht abhaken“**
+   (oder in der Liste bei der Anzeige auf „Abhaken“). Erst dann wird sie abgehakt,
+   und die nächste wird übernommen. Das automatische Weitermachen lässt sich oben im Fenster abschalten.
+   In der Liste macht „Wieder öffnen“ ein Abhaken rückgängig, „Entfernen“ löscht eine Anzeige aus der Liste,
+   „Alle entfernen“ über der Liste leert sie ganz (jeweils mit Rückfrage).
 
 Findet die Erweiterung einen Knopf nicht, wartet sie. Klick den Schritt dann einfach selbst,
-sie macht danach weiter.
+sie macht danach weiter. Fehlen nach dem Ausfüllen Zeilenumbrüche in der Beschreibung, liegt der Text
+in der Zwischenablage: Beschreibung markieren und einfügen.
 
 ## Bedienung mit Tastatur und Screenreader
 Alle Knöpfe sind per Tab erreichbar und haben einen sichtbaren Fokusrahmen.
 Escape schließt das Fenster auf nebenan.de. Meldungen werden von Screenreadern vorgelesen,
-und die Symbol-Knöpfe (✓, ↺, ✕) haben eine Beschriftung mit dem Titel der Anzeige.
+und alle Knöpfe in der Liste nennen für Screenreader den Titel der Anzeige.
 
 ## Wenn etwas nicht erkannt wird
-Im Fenster auf **„Formular-Info kopieren“** klicken, am besten mit geöffnetem Formular.
+Bricht die Erweiterung ab, erscheint im Fenster **„Fehlerinfo kopieren“**.
 Das kopiert nur die Beschriftungen von Knöpfen und Feldern, keine eingegebenen Werte.
-Den Text an Claude schicken, dann wird die Erkennung angepasst.
+Den Text mit einer kurzen Beschreibung als Fehlerbericht melden (GitHub → Issues), dann wird die Erkennung angepasst.
 Selbst anpassen geht oben in `nebenan.js` (`STEPS`, `SELECTORS`).

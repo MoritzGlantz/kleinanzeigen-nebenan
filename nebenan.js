@@ -247,37 +247,41 @@
     return el.querySelectorAll('br').length || ((el.innerText || '').trim().match(/\n/g) || []).length;
   }
   let lastDesc = null;
-  let breakHint = false;
-
+  // Ergebnis: was eingetragen wurde (ok) und was nicht geklappt hat (bad) – für eine kurze Meldung
   async function fill(ad, root) {
-    breakHint = false;
-    const r = [];
+    const ok = [];
+    const bad = [];
     const title = findField('title', root);
-    if (title) { await setValue(title, ad.title); r.push('Titel ✓'); } else r.push('Titel ✗');
+    if (title) { await setValue(title, ad.title); ok.push('Titel'); } else bad.push('Titelfeld nicht gefunden – bitte selbst eintragen.');
     const desc = findField('description', root, [title].filter(Boolean));
     lastDesc = desc;
     if (desc) {
       await setValue(desc, ad.description);
+      ok.push('Beschreibung');
       const want = (ad.description.match(/\n/g) || []).length;
-      const got = breaksIn(desc);
-      if (want && !got) {
-        r.push(`Beschreibung ✓, aber Zeilenumbrüche fehlen (0/${want})`);
-        breakHint = true;
-        try { await navigator.clipboard.writeText(ad.description); } catch { /* ohne Fokus nicht erlaubt */ }
-      } else {
-        r.push(want ? `Beschreibung ✓ (Umbrüche ${got}/${want})` : 'Beschreibung ✓');
+      if (want && !breaksIn(desc)) {
+        let copied = false;
+        try { await navigator.clipboard.writeText(ad.description); copied = true; } catch { /* ohne Fokus nicht erlaubt */ }
+        bad.push('In der Beschreibung fehlen die Zeilenumbrüche.' + (copied
+          ? ' Der Text mit Umbrüchen liegt in der Zwischenablage: Beschreibung markieren und einfügen.'
+          : ''));
       }
-    } else r.push('Beschreibung ✗');
+    } else bad.push('Beschreibungsfeld nicht gefunden – bitte selbst eintragen.');
     // Verkaufen / Verschenken im Formular wählen
     const mode = findClickable(ad.free ? /^verschenken$/i : /^verkaufen$/i, root);
     if (mode) { clickEl(mode); await sleep(300); }
-    if (ad.free) r.push(mode ? 'Verschenken ✓' : 'Verschenken ✗');
+    if (ad.free && !mode) bad.push('„Verschenken“ nicht gefunden – bitte selbst wählen.');
     if (ad.price && !ad.free) {
       const price = findField('price', root, [title, desc].filter(Boolean));
-      if (price) { await setValue(price, ad.price); r.push('Preis ✓'); } else r.push(`Preis ✗ (${ad.price} €)`);
+      if (price) { await setValue(price, ad.price); ok.push('Preis'); } else bad.push(`Preisfeld nicht gefunden – bitte ${ad.price} € selbst eintragen.`);
     }
-    r.push(`Bilder ${await putImages(ad.images.map(toFile), root)}`);
-    return r.join(' · ');
+    if (ad.images.length) {
+      const res = await putImages(ad.images.map(toFile), root);
+      const n = ad.images.length;
+      if (res === `${n}/${n}`) ok.push(n === 1 ? '1 Bild' : `${n} Bilder`);
+      else bad.push(`Bilder: ${res}.`);
+    }
+    return { ok, bad };
   }
 
   // ---------- Speicher ----------
@@ -309,13 +313,14 @@
     if (!ad) {
       setStatus((await getAds()).length
         ? 'Alle gemerkten Anzeigen sind veröffentlicht. 🎉'
-        : 'Noch keine Anzeigen gemerkt. Öffne auf kleinanzeigen.de „Meine Anzeigen" und klick unten rechts auf „Alle für nebenan.de merken".');
+        : 'Noch keine Anzeigen gemerkt. Öffne auf kleinanzeigen.de „Meine Anzeigen" und klick unten rechts auf „Anzeigen für nebenan.de auswählen".');
       return;
     }
     const myRun = ++runId;
     const alive = () => myRun === runId;
     pending = null;
     showDone(null);
+    $('.diag').hidden = true;
     setRunning(true);
     try {
       const steps = STEPS.map((s) => ({ ...s, re: typeof s.match === 'function' ? s.match(ad) : s.match }));
@@ -351,7 +356,7 @@
       if (!t) throw new Error('Titelfeld verschwunden.');
       const root = formRoot(t);
       setStatus(`Übernehme „${ad.title}" …`);
-      let report = await fill(ad, root);
+      const { ok, bad } = await fill(ad, root);
       if (!alive()) return;
       const pub = [...document.querySelectorAll(SELECTORS.publish || '#none')].find(visible)
         || (root === document ? null : findClickable(PUBLISH, root));
@@ -362,13 +367,19 @@
       }
       pending = ad;
       showDone(ad);
-      await patchAd(ad.url, { lastReport: report });
-      if (ad.category?.length) report += `\nKategorie bei Kleinanzeigen: ${ad.category.join(' › ')} – bitte bei nebenan unter „Kategorie" wählen.`;
-      if (breakHint) report += '\n→ Notlösung: Text im Beschreibungsfeld markieren (Strg+A) und mit Strg+V ersetzen – der Text mit Umbrüchen liegt in der Zwischenablage (sonst „Text kopieren" in der Liste).';
+      await patchAd(ad.url, { lastReport: { ok, bad } });
       const pubName = pub ? norm(pub.innerText || pub.value || pub.getAttribute('aria-label')) || 'Erstellen' : 'Erstellen';
-      setStatus(`„${ad.title}": ${report}\nBitte prüfen (ggf. Kategorie wählen) und auf „${pubName}" klicken${pub ? ' (gelb umrandet)' : ''}.\nWenn die Anzeige online ist: hier auf „Ist veröffentlicht" klicken.`);
+      const cat = ad.category?.length ? ` (bei Kleinanzeigen: ${ad.category.join(' › ')})` : '';
+      setStatus([
+        ok.length ? `„${ad.title}“ eingetragen: ${ok.join(', ')}.` : `„${ad.title}“: nichts eingetragen.`,
+        ...bad.map((b) => `⚠ ${b}`),
+        `Jetzt Kategorie wählen${cat} und auf „${pubName}“ klicken${pub ? ' (gelb umrandet)' : ''}.`,
+      ].join('\n'));
     } catch (e) {
-      if (alive()) setStatus(`Abgebrochen: ${e.message}\nTipp: „Formular-Info kopieren" und mit kurzer Beschreibung als Fehlerbericht melden.`);
+      if (alive()) {
+        setStatus(`Abgebrochen: ${e.message}\nDu kannst das Formular selbst öffnen, dann mache ich weiter. Klappt es nicht, hilft ein Fehlerbericht.`);
+        $('.diag').hidden = false;
+      }
     } finally {
       if (alive()) setRunning(false);
     }
@@ -386,11 +397,11 @@
     showDone(null);
     await patchAd(ad.url, { postedAt: Date.now() });
     if (await getAuto()) {
-      setStatus(`„${ad.title}" als veröffentlicht abgehakt ✓ – übernehme die nächste …`);
+      setStatus(`„${ad.title}“ abgehakt. Übernehme die nächste …`);
       await sleep(1500);
       prepareNext();
     } else {
-      setStatus(`„${ad.title}" als veröffentlicht abgehakt ✓`);
+      setStatus(`„${ad.title}“ abgehakt.`);
     }
   }
 
@@ -435,7 +446,7 @@
       }))
       .filter((m) => m.options.length > 1);
     await navigator.clipboard.writeText(JSON.stringify({ path: location.pathname, dialog: root !== document, descField, saved, menus, items }, null, 1));
-    setStatus('Formular-Info in die Zwischenablage kopiert – einfach in den Chat einfügen.');
+    setStatus('Fehlerinfo in die Zwischenablage kopiert (nur Beschriftungen, keine eingegebenen Texte). Bitte mit kurzer Beschreibung als Fehlerbericht melden.');
   }
 
   // ---------- Oberfläche (Shadow DOM, damit die Seite sie nicht verdeckt oder entfernt) ----------
@@ -456,9 +467,15 @@
     .main { width: 100%; padding: 11px; border: 0; border-radius: 8px; background: #1f6f4a; color: #fff;
       font-size: 15px; font-weight: 600; cursor: pointer; }
     .status { white-space: pre-line; margin: 10px 0; padding: 10px; border-radius: 6px; background: #f2f7f4; min-height: 1em; }
-    .opts { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; color: #444; font-size: 13px; }
-    .opts label { display: flex; gap: 6px; align-items: flex-start; cursor: pointer; }
-    .opts input { width: 18px; height: 18px; margin: 0; flex: none; }
+    h3 { font-size: 14px; margin: 14px 0 2px; color: #444; }
+    .opt { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; color: #444; font-size: 13px; cursor: pointer; }
+    .lhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 14px; }
+    .lhead h3 { margin: 0 0 2px; }
+    .lhead .link { color: #555; }
+    .lhead .link[hidden] { display: none; }
+    .opt input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: #1f6f4a; }
+    .diag { display: block; margin: -2px 0 8px; }
+    .diag[hidden] { display: none; }
     ul { list-style: none; margin: 0; padding: 0; }
     .row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 8px 0; border-top: 1px solid #ddd; }
     .row.done .t { text-decoration: line-through; color: #555; }
@@ -466,7 +483,9 @@
     .info { flex: 1; min-width: 0; }
     .t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .m { color: #555; font-size: 13px; }
-    .btns { flex: 1 0 100%; display: flex; gap: 4px; flex-wrap: wrap; }
+    .btns { flex: 1 0 100%; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .btns .link { color: #555; }
+    .btns .link:last-child { margin-left: auto; }
     button.s { min-width: 32px; min-height: 32px; padding: 4px 8px; border: 1px solid #888; border-radius: 6px;
       background: #f7f7f7; font-size: 13px; cursor: pointer; color: #222; }
     button.s.go { background: #1f6f4a; border-color: #1f6f4a; color: #fff; font-weight: 600; }
@@ -474,8 +493,6 @@
       background: #fff; color: #1f6f4a; font-size: 14px; font-weight: 600; cursor: pointer;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .donebtn[hidden] { display: none; }
-    .hint { color: #444; margin: 0 0 10px; padding-left: 20px; }
-    .hint li { margin-bottom: 2px; }
     .link { background: none; border: 0; color: #1f6f4a; text-decoration: underline; cursor: pointer; font-size: 13px; padding: 2px; }
     button:focus-visible, input:focus-visible { outline: 3px solid #e8a400; outline-offset: 2px; }
   `;
@@ -488,19 +505,16 @@
         <h2 id="kn-h">Kleinanzeigen → nebenan.de</h2>
         <button type="button" class="close" aria-label="Fenster schließen">×</button>
       </div>
-      <ol class="hint">
-        <li>„Nächste Anzeige übernehmen“ füllt das Formular aus.</li>
-        <li>Prüfen, Kategorie wählen, auf „Erstellen“ klicken.</li>
-        <li>Ist die Anzeige online: „Ist veröffentlicht“ klicken.</li>
-      </ol>
       <button type="button" class="main"></button>
-      <div class="status" role="status" aria-live="polite">Bereit.</div>
+      <label class="opt"><input type="checkbox" class="auto"> Nach dem Abhaken automatisch die nächste übernehmen</label>
+      <div class="status" role="status" aria-live="polite">Ich fülle das Formular aus. Du prüfst, klickst auf „Erstellen“ und hakst die Anzeige danach hier ab.</div>
       <button type="button" class="donebtn" hidden></button>
-      <div class="opts">
-        <label><input type="checkbox" class="auto"> Danach automatisch die nächste übernehmen</label>
-        <button type="button" class="link diag">Formular-Info kopieren</button>
+      <button type="button" class="link diag" hidden>Fehlerinfo kopieren</button>
+      <div class="lhead">
+        <h3 id="kn-lh">Deine Anzeigen</h3>
+        <button type="button" class="link clear" hidden>Alle entfernen</button>
       </div>
-      <ul class="list" aria-label="Gemerkte Anzeigen"></ul>
+      <ul class="list" aria-labelledby="kn-lh"></ul>
     </section>`;
   const $ = (s) => sh.querySelector(s);
   const mount = () => { if (!host.isConnected) document.documentElement.appendChild(host); };
@@ -511,8 +525,9 @@
     const b = $('.donebtn');
     b.hidden = !ad;
     if (ad) {
-      setLabel(b, `Ist veröffentlicht: „${ad.title}"`, '✓');
-      b.title = `„${ad.title}" ist auf nebenan.de online – abhaken`;
+      setLabel(b, 'Als veröffentlicht abhaken', '✓');
+      b.setAttribute('aria-label', `„${ad.title}“ als veröffentlicht abhaken`);
+      b.title = `Klicken, sobald „${ad.title}“ auf nebenan.de online ist`;
       b.onclick = () => markPosted(ad);
     }
   }
@@ -542,6 +557,13 @@
   $('.main').onclick = () => (running ? cancel() : prepareNext());
   $('.diag').onclick = () => diagnose();
   $('.auto').onchange = (e) => chrome.storage.local.set({ autoNext: e.target.checked });
+  $('.clear').onclick = async () => {
+    const n = (await getAds()).length;
+    if (!n || !confirm(`Alle ${n} gemerkten Anzeigen aus der Liste entfernen?\nAuf kleinanzeigen.de und nebenan.de bleibt alles, wie es ist. Zum erneuten Übernehmen müsstest du sie auf kleinanzeigen.de wieder auswählen.`)) return;
+    cancel(`${n === 1 ? '1 Anzeige' : `${n} Anzeigen`} entfernt.`);
+    await chrome.storage.local.set({ ads: [] });
+    $('.main').focus();
+  };
   getAuto().then((v) => { $('.auto').checked = v; });
 
   const el = (tag, cls, text) => {
@@ -557,7 +579,8 @@
     setLabel($('.fab'), `Kleinanzeigen: ${open} offen`, '📋');
     const list = $('.list');
     list.replaceChildren();
-    if (!ads.length) list.append(el('li', 'm', 'Noch nichts gemerkt. Auf kleinanzeigen.de unter „Meine Anzeigen" auf „Alle für nebenan.de merken" klicken.'));
+    $('.clear').hidden = !ads.length;
+    if (!ads.length) list.append(el('li', 'm', 'Noch nichts gemerkt. Auf kleinanzeigen.de unter „Meine Anzeigen" auf „Anzeigen für nebenan.de auswählen" klicken.'));
     const btn = (text, label, onclick, cls = 's') => {
       const b = el('button', cls, text);
       b.type = 'button';
@@ -577,7 +600,7 @@
       const info = el('div', 'info');
       const state = ad.postedAt
         ? `✓ veröffentlicht ${new Date(ad.postedAt).toLocaleDateString('de-DE')}`
-        : `${ad.price ? ad.price + ' €' : ad.free ? 'zu verschenken' : ''} · ${ad.images.length} Bilder`;
+        : [ad.price ? `${ad.price} €` : ad.free ? 'zu verschenken' : '', ad.images.length === 1 ? '1 Bild' : `${ad.images.length} Bilder`].filter(Boolean).join(' · ');
       const t = el('div', 't', ad.title);
       t.title = ad.title;
       info.append(t, el('div', 'm', state));
@@ -585,20 +608,16 @@
       const btns = el('div', 'btns');
       if (!ad.postedAt) {
         btns.append(
-          btn('Übernehmen', `„${ad.title}" ins Formular übernehmen`, () => prepare(ad), 's go'),
-          btn('Text kopieren', `Beschreibung von „${ad.title}" kopieren`, async () => {
-            await navigator.clipboard.writeText(ad.description);
-            setStatus('Beschreibung kopiert – im Formular mit Strg+V einfügen.');
-          }),
-          btn('✓', `„${ad.title}" als veröffentlicht abhaken`, () => markPosted(ad)),
+          btn('Übernehmen', `„${ad.title}“ übernehmen`, () => prepare(ad), 's go'),
+          btn('Abhaken', `„${ad.title}“ als veröffentlicht abhaken`, () => markPosted(ad)),
         );
       } else {
-        btns.append(btn('↺', `„${ad.title}" wieder als offen markieren`, () => patchAd(ad.url, { postedAt: undefined })));
+        btns.append(btn('Wieder öffnen', `„${ad.title}“ wieder öffnen`, () => patchAd(ad.url, { postedAt: undefined }), 'link'));
       }
-      btns.append(btn('✕', `„${ad.title}" aus der Liste entfernen`, async () => {
+      btns.append(btn('Entfernen', `„${ad.title}“ entfernen`, async () => {
         if (!confirm(`„${ad.title}" aus der Liste entfernen?\nZum erneuten Übernehmen müsstest du sie auf kleinanzeigen.de wieder merken.`)) return;
         await chrome.storage.local.set({ ads: (await getAds()).filter((a) => a.url !== ad.url) });
-      }));
+      }, 'link'));
       row.append(btns);
       list.append(row);
     }

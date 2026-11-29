@@ -1,8 +1,8 @@
 // Läuft auf kleinanzeigen.de:
 //  - auf einer einzelnen Anzeige: Knopf „Für nebenan.de merken"
-//  - auf „Meine Anzeigen": Knopf „Alle für nebenan.de merken"
+//  - auf „Meine Anzeigen": Knopf „Anzeigen für nebenan.de auswählen"
 // Übersprungen werden: Entwürfe (nicht veröffentlicht), reservierte Anzeigen, Gesuche, pausierte/deaktivierte/gelöschte Anzeigen.
-// Beim Einlesen aller Anzeigen werden bereits gemerkte nicht noch einmal geladen.
+// Beim Einlesen aller Anzeigen wählst du in einem Fenster aus, welche (neue sind vorausgewählt). Abbrechen geht jederzeit.
 (() => {
   const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
   const txt = (doc, sel) => clean(doc.querySelector(sel)?.textContent);
@@ -220,23 +220,28 @@
       btn.disabled = false;
       setLabel(btn, label);
       toast(res?.ok
-        ? `${res.updated ? 'Aktualisiert' : 'Gemerkt'}: „${ad.title}" mit ${res.images}/${res.wanted} Bildern (${res.count} gemerkt). Weiter geht es auf nebenan.de.`
+        ? `${res.updated ? 'Aktualisiert' : 'Gemerkt'}: „${ad.title}" mit ${res.images}/${res.wanted} Bildern (insgesamt ${res.count} gemerkt). Weiter geht es auf nebenan.de.`
         : `Fehler: ${res?.error || 'unbekannt'}`);
     });
     return;
   }
 
   // ---------- Meine Anzeigen ----------
-  const label = 'Alle für nebenan.de merken';
-  const btn = fab(label);
-  btn.addEventListener('click', async () => {
-    // Alle Links zu eigenen Anzeigen auf der Seite einsammeln
-    const items = new Map();
+  // Ablauf: Anzeigen auf der Seite finden → Auswahlfenster → nacheinander einlesen (abbrechbar)
+
+  // Alle Anzeigen auf der Seite mit Titel, Hinweis aus der Liste und „schon gemerkt"
+  async function findAds() {
     const adOf = (a) => new URL(a.getAttribute('href'), location.href).href.split('?')[0];
     const otherAd = (el, url) => [...el.querySelectorAll('a[href*="/s-anzeige/"]')].some((o) => adOf(o) !== url);
+    const found = new Map();
     document.querySelectorAll('a[href*="/s-anzeige/"]').forEach((a) => {
       const url = adOf(a);
-      if (items.has(url)) return;
+      const linkText = clean(a.textContent);
+      if (found.has(url)) {
+        // Längster Linktext ist meist der Titel (Bild-Links haben keinen Text)
+        if (linkText.length > found.get(url).title.length) found.get(url).title = linkText;
+        return;
+      }
       // Kasten dieser einen Anzeige: nie einer, der auch andere Anzeigen enthält
       // (sonst würde z. B. „Reserviert" einer Anzeige alle anderen mit überspringen)
       let box = a.closest('li, article');
@@ -244,36 +249,164 @@
         box = a;
         for (let k = 0; k < 4 && box.parentElement && !otherAd(box.parentElement, url); k++) box = box.parentElement;
       }
-      items.set(url, clean(box.textContent).slice(0, 600));
+      const boxText = clean(box.textContent).slice(0, 600);
+      found.set(url, { url, title: linkText, boxText });
     });
-    if (!items.size) {
-      return toast('Keine Anzeigen gefunden. Bitte auf „Meine Anzeigen" ganz nach unten scrollen, damit alle geladen sind, und erneut klicken.', 8000);
-    }
-    // Bereits gemerkte Anzeigen nicht noch einmal einlesen
-    // (eine geänderte Anzeige lässt sich auf ihrer eigenen Seite mit „Für nebenan.de merken" aktualisieren)
     const { ads: known = [] } = await chrome.storage.local.get('ads');
     const knownUrls = new Set(known.map((a) => a.url));
-    const already = [...items.keys()].filter((u) => knownUrls.has(u)).length;
-    already && [...items.keys()].forEach((u) => knownUrls.has(u) && items.delete(u));
-    if (!items.size) {
-      return toast(`Alle ${already} gefundenen Anzeigen sind schon gemerkt. Nichts Neues einzulesen.`, 8000);
-    }
-    if (!confirm(`${items.size} neue Anzeigen gefunden` + (already ? ` (${already} schon gemerkt, werden nicht erneut eingelesen)` : '') +
-      `. Entwürfe, reservierte, Gesuche und pausierte werden übersprungen. Jetzt einlesen?`)) return;
+    return [...found.values()].map((it) => {
+      const title = (it.title || it.boxText.slice(0, 80) || decodeURIComponent(it.url.split('/').slice(-2, -1)[0] || it.url))
+        .replace(/^(entwurf|reserviert|gelöscht|pausiert|deaktiviert)\s*[•·|-]\s*/i, '');
+      const hint = RE_DRAFT.test(it.boxText) ? 'Entwurf'
+        : RE_RESERVED.test(it.boxText) ? 'reserviert'
+        : RE_INACTIVE.test(it.boxText) ? 'pausiert/deaktiviert'
+        : RE_WANTED.test(it.boxText) ? 'Gesuch' : '';
+      return { url: it.url, title, hint, known: knownUrls.has(it.url) };
+    });
+  }
 
-    btn.disabled = true;
+  // Auswahlfenster (eigenes Shadow DOM, damit die Seite es nicht verstellt). Liefert die gewählten URLs oder null.
+  function chooseAds(list) {
+    const host = document.createElement('div');
+    const sh = host.attachShadow({ mode: 'open' });
+    sh.innerHTML = `<style>
+      * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+      dialog { width: min(560px, calc(100vw - 24px)); max-height: 86vh; padding: 0; border: 0; border-radius: 12px;
+        color: #222; background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.35); font-size: 15px; line-height: 1.45; }
+      dialog::backdrop { background: rgba(0,0,0,.45); }
+      form { display: flex; flex-direction: column; max-height: 86vh; }
+      header, footer { padding: 16px 18px; }
+      header { border-bottom: 1px solid #ddd; }
+      h2 { margin: 0 0 4px; font-size: 18px; }
+      p { margin: 0 0 10px; color: #444; }
+      .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+      fieldset { border: 0; margin: 0; padding: 0; overflow: auto; flex: 1; }
+      legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      ul { list-style: none; margin: 0; padding: 4px 18px; }
+      li { border-bottom: 1px solid #eee; }
+      label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; cursor: pointer; }
+      input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: #1f6f4a; }
+      .t { font-weight: 600; }
+      .tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; background: #eee; color: #333;
+        font-size: 13px; font-weight: 400; }
+      .tag.warn { background: #fdf0d0; color: #5a4200; }
+      footer { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; border-top: 1px solid #ddd; }
+      button { min-height: 36px; padding: 6px 12px; border: 1px solid #888; border-radius: 8px; background: #f7f7f7;
+        color: #222; font-size: 14px; cursor: pointer; }
+      button.primary { border-color: #1f6f4a; background: #1f6f4a; color: #fff; font-weight: 600; }
+      button.primary:disabled { opacity: .5; cursor: not-allowed; }
+      button:focus-visible, input:focus-visible { outline: 3px solid #e8a400; outline-offset: 2px; }
+    </style>
+    <dialog aria-labelledby="h" aria-describedby="d">
+      <form method="dialog">
+        <header>
+          <h2 id="h">Welche Anzeigen merken?</h2>
+          <p id="d"></p>
+          <div class="tools">
+            <button type="button" data-pick="new">Nur neue</button>
+            <button type="button" data-pick="all">Alle</button>
+            <button type="button" data-pick="none">Keine</button>
+          </div>
+        </header>
+        <fieldset><legend>Gefundene Anzeigen</legend><ul></ul></fieldset>
+        <footer>
+          <button type="button" class="cancel">Abbrechen</button>
+          <button type="submit" class="primary" value="ok"></button>
+        </footer>
+      </form>
+    </dialog>`;
+    const $ = (s) => sh.querySelector(s);
+    const ul = $('ul');
+    // Vorauswahl: neue Anzeigen ohne Hinweis (Entwurf, reserviert …)
+    const preselect = (it) => !it.known && !it.hint;
+    for (const it of list) {
+      const li = document.createElement('li');
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.value = it.url;
+      box.checked = preselect(it);
+      const text = document.createElement('span');
+      const t = document.createElement('span');
+      t.className = 't';
+      t.textContent = it.title;
+      text.append(t);
+      const tags = [];
+      if (it.known) tags.push(['schon gemerkt', '']);
+      if (it.hint) tags.push([it.hint, 'warn']);
+      for (const [txt, cls] of tags) {
+        const tag = document.createElement('span');
+        tag.className = `tag ${cls}`;
+        tag.textContent = txt;
+        text.append(' ', tag);
+      }
+      label.append(box, text);
+      li.append(label);
+      ul.append(li);
+    }
+    const boxes = [...sh.querySelectorAll('input[type=checkbox]')];
+    const update = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      $('.primary').textContent = n === 1 ? '1 Anzeige merken' : `${n} Anzeigen merken`;
+      $('.primary').disabled = n === 0;
+    };
+    const known = list.filter((it) => it.known).length;
+    $('#d').textContent = `${list.length} gefunden` + (known ? `, ${known} schon gemerkt` : '') +
+      '. Neue sind vorausgewählt. Wählst du schon gemerkte aus, werden sie aktualisiert. ' +
+      'Entwürfe, reservierte und pausierte Anzeigen sowie Gesuche werden übersprungen.';
+    sh.querySelectorAll('[data-pick]').forEach((b) => {
+      b.onclick = () => {
+        boxes.forEach((x, i) => { x.checked = b.dataset.pick === 'all' || (b.dataset.pick === 'new' && preselect(list[i])); });
+        update();
+      };
+    });
+    ul.addEventListener('change', update);
+    update();
+
+    document.body.appendChild(host);
+    const dlg = $('dialog');
+    return new Promise((resolve) => {
+      $('.cancel').onclick = () => dlg.close('');
+      dlg.addEventListener('close', () => {
+        const ok = dlg.returnValue === 'ok';
+        host.remove();
+        resolve(ok ? boxes.filter((b) => b.checked).map((b) => b.value) : null);
+      });
+      dlg.showModal();
+      (boxes.find((b) => b.checked) || $('.primary')).focus();
+    });
+  }
+
+  const label = 'Anzeigen für nebenan.de auswählen';
+  const btn = fab(label);
+  let run = null; // { cancelled } während des Einlesens
+
+  btn.addEventListener('click', async () => {
+    // Läuft schon: Klick bricht ab (die gerade geladene Anzeige wird noch fertig gespeichert)
+    if (run) {
+      run.cancelled = true;
+      btn.disabled = true;
+      setLabel(btn, 'Breche ab …', '■');
+      return;
+    }
+    const list = await findAds();
+    if (!list.length) {
+      return toast('Keine Anzeigen gefunden. Bitte auf „Meine Anzeigen" ganz nach unten scrollen, damit alle geladen sind, und erneut klicken.');
+    }
+    const urls = await chooseAds(list);
+    btn.focus(); // Fokus nach dem Fenster zurück auf den Knopf
+    if (!urls || !urls.length) return;
+
+    run = { cancelled: false };
     const done = [];
     const skipped = [];
     const failed = [];
     let i = 0;
-    for (const [url, boxText] of items) {
+    for (const url of urls) {
+      if (run.cancelled) break;
       i++;
-      setLabel(btn, `Lese Anzeige ${i} von ${items.size} …`, '⏳');
-      // Schon in der Liste erkennbar?
-      if (RE_DRAFT.test(boxText)) { skipped.push('Entwurf'); continue; }
-      if (RE_RESERVED.test(boxText)) { skipped.push('reserviert'); continue; }
-      if (RE_INACTIVE.test(boxText)) { skipped.push('pausiert'); continue; }
-      if (RE_WANTED.test(boxText)) { skipped.push('Gesuch'); continue; }
+      setLabel(btn, `Abbrechen (${i} von ${urls.length})`, '■');
+      btn.setAttribute('aria-label', `Einlesen abbrechen. Lese Anzeige ${i} von ${urls.length}.`);
       try {
         const res = await fetch(url, { credentials: 'include' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -289,15 +422,24 @@
         failed.push(url);
         console.warn('Fehler bei', url, e);
       }
-      await sleep(1500); // Kleinanzeigen nicht mit Anfragen überhäufen
+      // Kleinanzeigen nicht mit Anfragen überhäufen (Abbrechen wirkt auch während der Pause)
+      for (let w = 0; w < 15 && !run.cancelled; w++) await sleep(100);
     }
+    const cancelled = run.cancelled;
+    run = null;
     btn.disabled = false;
+    btn.removeAttribute('aria-label');
     setLabel(btn, label);
     const count = (k) => skipped.filter((s) => s.startsWith(k)).length;
+    const skipText = [['Entwurf', 'Entwürfe'], ['reserviert', 'reserviert'], ['Gesuch', 'Gesuche'], ['pausiert', 'pausiert']]
+      .map(([k, txt]) => (count(k) ? `${count(k)} ${txt}` : ''))
+      .filter(Boolean).join(', ');
     toast(
-      `${done.length} gemerkt · übersprungen: ${already} schon gemerkt, ${count('Entwurf')} Entwürfe, ${count('reserviert')} reserviert, ${count('Gesuch')} Gesuche, ${count('pausiert')} pausiert` +
+      (cancelled ? `Abgebrochen nach ${done.length + skipped.length + failed.length} von ${urls.length}. ` : '') +
+        `${done.length} gemerkt` +
+        (skipText ? ` · übersprungen: ${skipText}` : '') +
         (failed.length ? ` · ${failed.length} Fehler (Details in der Konsole)` : '') +
-        (done.length ? '. Weiter geht es auf nebenan.de.' : ''),
+        (done.length ? '. Weiter geht es auf nebenan.de.' : '.'),
       20000
     );
   });

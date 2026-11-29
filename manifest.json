@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Kleinanzeigen → nebenan.de",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Übernimmt deine Anzeigen von kleinanzeigen.de in den nebenan.de-Marktplatz: Titel, Text, Preis und alle Bilder. Lokal, ohne Konto.",
   "icons": {
     "16": "icons/icon-16.png",

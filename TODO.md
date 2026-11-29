@@ -1,10 +1,8 @@
 # TODO
 
 ## Funktionen
-- [ ] **Einlesen abbrechen:** Während „Alle für nebenan.de merken“ läuft, wird der Knopf zu „Abbrechen“.
-      Schon eingelesene Anzeigen bleiben gemerkt, die Meldung am Ende zeigt den Zwischenstand.
-- [ ] **Nur einzelne einlesen:** Vor dem Einlesen eine Auswahl der gefundenen Anzeigen zeigen
-      (Häkchen pro Anzeige, „alle“/„keine“), statt nur „Jetzt einlesen?“ zu fragen.
+- [x] **Einlesen abbrechen** (0.7.0)
+- [x] **Nur einzelne einlesen:** Auswahlfenster mit Häkchen (0.7.0)
 
 ## Vor der ersten Veröffentlichung
 - [ ] Name festlegen (Vorschlag: „Anzeigen-Umzug für nebenan.de“) und in `manifest.json` eintragen
@@ -12,7 +10,7 @@
 - [ ] Lizenz festlegen und als `LICENSE` ablegen
 - [ ] GitHub-Repository öffentlich machen (für Datenschutz-Link und Fehlerberichte)
 - [ ] In Firefox testen (`about:debugging` → Temporäres Add-on laden)
-- [ ] In Chrome mit der neuen Version 0.6.0 einmal komplett durchtesten
+- [ ] In Chrome mit der aktuellen Version einmal komplett durchtesten
 - [ ] Screenshots machen, 1280 × 800 (siehe `store/beschreibung.md`)
 
 ## Erste Veröffentlichung (von Hand, geht nicht per API)

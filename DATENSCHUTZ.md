@@ -9,7 +9,7 @@ Die Erweiterung erhebt keine Daten. Alles, was sie speichert, bleibt in deinem B
 Nichts wird an den Entwickler oder an Dritte gesendet.
 
 ## Was gespeichert wird
-Wenn du auf kleinanzeigen.de auf „Für nebenan.de merken“ klickst, speichert die Erweiterung von deinen Anzeigen:
+Wenn du auf kleinanzeigen.de Anzeigen zum Merken auswählst, speichert die Erweiterung von diesen Anzeigen:
 Titel, Beschreibung, Preis, Kategorie, die Adresse der Anzeige und die Bilder.
 Dazu kommt, ob und wann du eine Anzeige auf nebenan.de als veröffentlicht abgehakt hast,
 und die Einstellung „automatisch die nächste übernehmen“.
@@ -30,7 +30,7 @@ Es gibt keine Nutzerkonten, keine Statistik, kein Tracking, keine Werbung, keine
 und keine Weitergabe oder keinen Verkauf von Daten.
 
 ## Löschen
-Einzelne Anzeigen entfernst du in der Liste auf nebenan.de mit ✕.
+In der Liste auf nebenan.de entfernst du einzelne Anzeigen mit „Entfernen“ oder alle auf einmal mit „Alle entfernen“.
 Wenn du die Erweiterung deinstallierst, löscht der Browser alle gespeicherten Daten.
 
 ## Kontakt

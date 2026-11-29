@@ -29,6 +29,7 @@ Vorher lokal testen: Firefox → `about:debugging#/runtime/this-firefox` →
 > The extension never submits the form – the user always clicks "Erstellen" (Create) themselves.
 >
 > Testing requires a logged-in account on both kleinanzeigen.de (with at least one published ad) and nebenan.de:
-> 1. kleinanzeigen.de → "Meine Anzeigen" → click the green button "Alle für nebenan.de merken" (bottom right).
+> 1. kleinanzeigen.de → "Meine Anzeigen" → click the green button "Anzeigen für nebenan.de auswählen" (bottom right),
+>    keep the preselected ads checked and confirm with "… Anzeigen merken".
 > 2. nebenan.de → click "Kleinanzeigen: n offen" (bottom right) → "Nächste Anzeige übernehmen".
 >    The form opens and gets filled with title, description, price and images.
