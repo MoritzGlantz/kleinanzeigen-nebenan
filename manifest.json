@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "Kleinanzeigen → nebenan.de",
+  "version": "0.5.2",
+  "description": "Merkt sich Anzeigen von kleinanzeigen.de und füllt damit das Formular im nebenan.de-Marktplatz aus.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://www.kleinanzeigen.de/*",
+    "https://img.kleinanzeigen.de/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Kleinanzeigen → nebenan.de",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.kleinanzeigen.de/s-anzeige/*",
+        "https://www.kleinanzeigen.de/m-meine-anzeigen*"
+      ],
+      "js": [
+        "kleinanzeigen.js"
+      ],
+      "css": [
+        "ui.css"
+      ]
+    },
+    {
+      "matches": [
+        "https://nebenan.de/*",
+        "https://*.nebenan.de/*"
+      ],
+      "js": [
+        "nebenan.js"
+      ]
+    }
+  ]
+}

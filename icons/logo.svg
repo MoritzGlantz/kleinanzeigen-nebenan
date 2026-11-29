@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Grüner Hintergrund -->
+  <rect width="128" height="128" rx="28" fill="#1f6f4a"/>
+  <!-- Preisschild, schräg -->
+  <g transform="rotate(-40 64 66)">
+    <path d="M64 14 L90 42 L90 106 L38 106 L38 42 Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+    <circle cx="64" cy="38" r="6.5" fill="#1f6f4a"/>
+  </g>
+  <!-- Schnur durchs Loch -->
+  <path d="M47 46 C 36 30, 26 24, 16 20" fill="none" stroke="#e8a400" stroke-width="6" stroke-linecap="round"/>
+  <!-- Haus (Nachbarschaft) auf dem Schild -->
+  <g transform="translate(74 78)">
+    <path d="M-16 -1 L0 -15 L16 -1" fill="none" stroke="#1f6f4a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-10 -4 L0 -12.5 L10 -4 L10 13 L-10 13 Z" fill="#1f6f4a"/>
+    <rect x="-3.5" y="3.5" width="7" height="9.5" rx="1.5" fill="#e8a400"/>
+  </g>
+</svg>

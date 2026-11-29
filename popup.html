@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kleinanzeigen → nebenan.de</title>
+<style>
+  body { width: 300px; margin: 0; padding: 16px; font: 14px/1.45 system-ui, sans-serif; color: #222; background: #fff; }
+  h1 { display: flex; align-items: center; gap: 8px; font-size: 16px; margin: 0 0 10px; }
+  h1 img { width: 28px; height: 28px; }
+  ol { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  #count { margin: 0 0 10px; font-weight: 600; }
+  button { width: 100%; padding: 11px; border: 0; border-radius: 8px; background: #1f6f4a; color: #fff;
+    font-weight: 600; font-size: 15px; cursor: pointer; }
+  button:hover { background: #17573a; }
+  button:focus-visible { outline: 3px solid #e8a400; outline-offset: 2px; }
+  #msg { margin-top: 10px; color: #333; white-space: pre-line; }
+  #msg:empty { margin: 0; }
+</style>
+</head>
+<body>
+  <h1><img src="icons/icon-48.png" alt="">Kleinanzeigen → nebenan.de</h1>
+  <ol>
+    <li><strong>kleinanzeigen.de:</strong> „Meine Anzeigen“ öffnen, ganz nach unten scrollen, unten rechts <strong>„Alle für nebenan.de merken“</strong> klicken.</li>
+    <li><strong>nebenan.de:</strong> angemeldet <strong>„Nächste Anzeige übernehmen“</strong> klicken. Das Formular wird ausgefüllt.</li>
+    <li>Prüfen, Kategorie wählen, <strong>„Erstellen“</strong> klicken. Ist die Anzeige online: <strong>„Ist veröffentlicht“</strong> klicken.</li>
+  </ol>
+  <p id="count" aria-live="polite">…</p>
+  <button type="button" id="go">Nächste Anzeige übernehmen</button>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

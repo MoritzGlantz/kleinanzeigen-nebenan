@@ -1,0 +1,20 @@
+/* Knopf und Meldungen auf kleinanzeigen.de */
+.kn-fab {
+  position: fixed; right: 20px; bottom: 20px; z-index: 2147483646;
+  padding: 12px 18px; border: 0; border-radius: 999px;
+  background: #1f6f4a; color: #fff; font: 600 15px/1.2 system-ui, sans-serif;
+  box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer;
+}
+.kn-fab:hover { background: #17573a; }
+.kn-fab:focus-visible { outline: 3px solid #e8a400; outline-offset: 3px; }
+.kn-fab:disabled { cursor: wait; }
+.kn-toast {
+  position: fixed; right: 20px; bottom: 80px; z-index: 2147483647; max-width: 380px;
+  padding: 12px 14px; border-radius: 8px; background: #222; color: #fff;
+  font: 14px/1.45 system-ui, sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.3); cursor: pointer;
+}
+/* Leer = unsichtbar, bleibt aber im Dokument, damit Screenreader neue Meldungen ansagen */
+.kn-toast:empty { padding: 0; box-shadow: none; background: transparent; }
+@media (max-width: 480px) {
+  .kn-fab, .kn-toast { right: 12px; left: 12px; max-width: none; }
+}

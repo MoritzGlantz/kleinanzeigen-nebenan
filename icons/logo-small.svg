@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Vereinfachte Fassung für 16 px: nur Schild mit Loch und Haus, kräftiger -->
+  <rect width="128" height="128" rx="24" fill="#1f6f4a"/>
+  <g transform="rotate(-40 64 66)">
+    <path d="M64 8 L96 40 L96 112 L32 112 L32 40 Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
+    <circle cx="64" cy="36" r="10" fill="#1f6f4a"/>
+  </g>
+  <path transform="translate(76 80) scale(1.3)" d="M-12 -3 L0 -14 L12 -3 L12 13 L-12 13 Z" fill="#1f6f4a"/>
+</svg>
