@@ -5,10 +5,11 @@ Hochladen: `node build.mjs`, dann `dist/firefox-<version>.zip` im
 Vertrieb: „Auf dieser Website“ (öffentlich gelistet).
 
 Vorher lokal testen: Firefox → `about:debugging#/runtime/this-firefox` →
-„Temporäres Add-on laden“ → `manifest.json` im Projektordner (oder in `dist/firefox`) wählen.
+„Temporäres Add-on laden“ → `dist/firefox/manifest.json` wählen (vorher `node build.mjs`).
+Das `manifest.json` im Projektordner ist die Chrome-Fassung und läuft in Firefox nicht.
 
 ## Technisches
-- Add-on-ID: `kleinanzeigen-nebenan@moritzglantz.github.io` (steht im Manifest, danach nicht mehr ändern)
+- Add-on-ID: `kleinanzeigen-nebenan@moritzglantz.github.io` (steht in `build.mjs`, nach der ersten Veröffentlichung nicht mehr ändern)
 - Mindestversion: Firefox 140 (wegen der Pflichtangabe `data_collection_permissions`)
 - Datenerhebung: `none` (im Manifest angegeben)
 

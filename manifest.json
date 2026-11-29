@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Kleinanzeigen → nebenan.de",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Übernimmt deine Anzeigen von kleinanzeigen.de in den nebenan.de-Marktplatz: Titel, Text, Preis und alle Bilder. Lokal, ohne Konto.",
   "homepage_url": "https://github.com/MoritzGlantz/kleinanzeigen-nebenan",
   "icons": {
@@ -9,17 +9,6 @@
     "32": "icons/icon-32.png",
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
-  },
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "kleinanzeigen-nebenan@moritzglantz.github.io",
-      "strict_min_version": "140.0",
-      "data_collection_permissions": {
-        "required": [
-          "none"
-        ]
-      }
-    }
   },
   "permissions": [
     "storage",
@@ -33,10 +22,7 @@
     "https://*.nebenan.de/*"
   ],
   "background": {
-    "service_worker": "background.js",
-    "scripts": [
-      "background.js"
-    ]
+    "service_worker": "background.js"
   },
   "action": {
     "default_popup": "popup.html",

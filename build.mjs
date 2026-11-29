@@ -1,8 +1,9 @@
 // Baut die ZIP-Dateien für den Chrome Web Store und Firefox Add-ons (AMO).
 // Aufruf: node build.mjs   →   dist/chrome-<version>.zip und dist/firefox-<version>.zip
+//                              (entpackt daneben in dist/chrome/ und dist/firefox/)
 //
-// Das manifest.json im Projekt funktioniert in beiden Browsern (zum Testen als entpackte Erweiterung).
-// Für die Stores wird jeweils entfernt, was der andere Browser braucht, damit es keine Warnungen gibt.
+// manifest.json im Projekt ist die Chrome-Fassung (direkt als entpackte Erweiterung ladbar).
+// Für Firefox ergänzt dieses Skript, was nur Firefox kennt – Chrome meldet sonst Fehler.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -12,16 +13,27 @@ const FILES = [
   'icons/icon-16.png', 'icons/icon-32.png', 'icons/icon-48.png', 'icons/icon-128.png',
 ];
 
+const FIREFOX = {
+  gecko: {
+    id: 'kleinanzeigen-nebenan@moritzglantz.github.io', // nach der ersten Veröffentlichung nicht mehr ändern
+    strict_min_version: '140.0',
+    data_collection_permissions: { required: ['none'] },
+  },
+};
+
 const base = JSON.parse(readFileSync('manifest.json', 'utf8'));
 const variants = {
-  chrome: (m) => {
-    delete m.browser_specific_settings;
-    m.background = { service_worker: m.background.service_worker };
-    return m;
-  },
+  chrome: (m) => m,
   firefox: (m) => {
-    m.background = { scripts: m.background.scripts };
-    return m;
+    // Firefox kennt keinen Service Worker für Erweiterungen, sondern Hintergrundskripte
+    m.background = { scripts: [m.background.service_worker] };
+    // Nach „icons" einsortieren, damit das Manifest übersichtlich bleibt
+    const out = {};
+    for (const [k, v] of Object.entries(m)) {
+      out[k] = v;
+      if (k === 'icons') out.browser_specific_settings = FIREFOX;
+    }
+    return out;
   },
 };
 

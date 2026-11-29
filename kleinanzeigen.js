@@ -197,10 +197,44 @@
   }
   const save = (ad) => chrome.runtime.sendMessage({ type: 'saveAd', ad });
 
+  // Klick im Popup der Erweiterung löst den Knopf auf der Seite aus
+  function clickFromPopup(btn) {
+    chrome.runtime.onMessage.addListener((msg, _s, send) => {
+      if (msg?.type === 'clickPageButton') { btn.focus(); btn.click(); send({ ok: true }); }
+    });
+  }
+
+  // Beim ersten Mal: Sprechblase am Knopf, damit man ihn unten rechts findet
+  async function firstHint(btn, key, text) {
+    const { hintsSeen = {} } = await chrome.storage.local.get('hintsSeen');
+    if (hintsSeen[key]) return;
+    const tip = document.createElement('div');
+    tip.className = 'kn-tip';
+    tip.id = 'kn-tip-' + key;
+    const p = document.createElement('p');
+    p.textContent = text;
+    const ok = document.createElement('button');
+    ok.type = 'button';
+    ok.textContent = 'Verstanden';
+    tip.append(p, ok);
+    document.body.appendChild(tip);
+    btn.classList.add('kn-attn');
+    btn.setAttribute('aria-describedby', tip.id);
+    const done = () => {
+      tip.remove();
+      btn.classList.remove('kn-attn');
+      btn.removeAttribute('aria-describedby');
+      chrome.storage.local.set({ hintsSeen: { ...hintsSeen, [key]: true } });
+    };
+    ok.addEventListener('click', () => { done(); btn.focus(); });
+    btn.addEventListener('click', done, { once: true });
+  }
+
   // ---------- Einzelne Anzeige ----------
   if (location.pathname.startsWith('/s-anzeige/')) {
     const label = 'Für nebenan.de merken';
     const btn = fab(label);
+    clickFromPopup(btn);
     btn.addEventListener('click', async () => {
       const reason = skipReason(document);
       if (reason) return toast(`Nicht gemerkt: Anzeige ist ${reason}.`);
@@ -379,6 +413,8 @@
 
   const label = 'Anzeigen für nebenan.de auswählen';
   const btn = fab(label);
+  clickFromPopup(btn);
+  firstHint(btn, 'kleinanzeigen', 'Hier wählst du aus, welche Anzeigen du auf nebenan.de übernehmen willst.');
   let run = null; // { cancelled } während des Einlesens
 
   btn.addEventListener('click', async () => {

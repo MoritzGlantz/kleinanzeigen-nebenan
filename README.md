@@ -1,4 +1,4 @@
-# Kleinanzeigen → nebenan.de (Chrome-Erweiterung) – Version 0.7.1
+# Kleinanzeigen → nebenan.de (Chrome-Erweiterung) – Version 0.8.0
 
 Überträgt deine Anzeigen von kleinanzeigen.de in den nebenan.de-Marktplatz.
 Du prüfst am Ende nur noch das ausgefüllte Formular und klickst auf „Erstellen“.
@@ -15,7 +15,9 @@ Alles bleibt lokal in deinem Browser. Es gibt keinen Server und keine Logins in 
 5. Tipp: Über das Puzzle-Symbol in der Chrome-Leiste die Erweiterung **anheften**.
 
 ### Firefox
-`about:debugging#/runtime/this-firefox` → **Temporäres Add-on laden** → `manifest.json` im Ordner wählen.
+Firefox braucht eine eigene Fassung des Manifests. Die erzeugt `node build.mjs` im Ordner `dist/firefox/`.
+Dann `about:debugging#/runtime/this-firefox` → **Temporäres Add-on laden** → `dist/firefox/manifest.json` wählen.
+Nach Änderungen am Code erneut `node build.mjs` ausführen und in `about:debugging` auf **Neu laden** klicken.
 (Temporär = bis zum Neustart von Firefox. Dauerhaft geht es über die Version aus dem Add-on-Store.)
 
 ### Pakete für die Stores bauen
@@ -53,6 +55,11 @@ und alle Knöpfe in der Liste nennen für Screenreader den Titel der Anzeige.
 
 ## Lizenz
 MIT, siehe [LICENSE](LICENSE).
+
+## Den Knopf finden
+Die Knöpfe der Erweiterung stehen auf beiden Seiten **unten rechts**. Beim ersten Besuch zeigt eine Sprechblase darauf.
+Alternativ geht alles auch über das **Symbol der Erweiterung** in der Browserleiste: Auf „Meine Anzeigen“ öffnet es die Auswahl,
+auf einer Anzeigenseite merkt es die Anzeige, auf nebenan.de übernimmt es die nächste Anzeige.
 
 ## Wenn etwas nicht erkannt wird
 Bricht die Erweiterung ab, erscheint im Fenster **„Fehlerinfo kopieren“**.

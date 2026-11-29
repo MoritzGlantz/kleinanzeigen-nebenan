@@ -291,6 +291,8 @@
     const a = ads.find((x) => x.url === url);
     if (a) { Object.assign(a, patch); await chrome.storage.local.set({ ads }); }
   }
+  const MSG_ALL_DONE = 'Alle gemerkten Anzeigen sind veröffentlicht. 🎉 Neue wählst du auf kleinanzeigen.de unter „Meine Anzeigen“ aus.';
+  const MSG_NONE = 'Noch keine Anzeigen gemerkt. Wähle sie auf kleinanzeigen.de unter „Meine Anzeigen“ aus (Knopf unten rechts).';
   const getAuto = async () => (await chrome.storage.local.get('autoNext')).autoNext !== false;
 
   // ---------- Ablauf ----------
@@ -311,9 +313,7 @@
 
   async function prepare(ad) {
     if (!ad) {
-      setStatus((await getAds()).length
-        ? 'Alle gemerkten Anzeigen sind veröffentlicht. 🎉'
-        : 'Noch keine Anzeigen gemerkt. Öffne auf kleinanzeigen.de „Meine Anzeigen" und klick unten rechts auf „Anzeigen für nebenan.de auswählen".');
+      setStatus((await getAds()).length ? MSG_ALL_DONE : MSG_NONE);
       return;
     }
     const myRun = ++runId;
@@ -471,8 +471,10 @@
     .opt { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; color: #444; font-size: 13px; cursor: pointer; }
     .lhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 14px; }
     .lhead h3 { margin: 0 0 2px; }
+    .lhead[hidden] { display: none; }
     .lhead .link { color: #555; }
     .lhead .link[hidden] { display: none; }
+    .opt[hidden] { display: none; }
     .opt input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: #1f6f4a; }
     .report { display: flex; gap: 14px; flex-wrap: wrap; margin: -2px 0 8px; }
     .report[hidden] { display: none; }
@@ -497,10 +499,28 @@
     .donebtn[hidden] { display: none; }
     .link { background: none; border: 0; color: #1f6f4a; text-decoration: underline; cursor: pointer; font-size: 13px; padding: 2px; }
     button:focus-visible, input:focus-visible { outline: 3px solid #e8a400; outline-offset: 2px; }
+    .tip { position: fixed; right: 20px; bottom: 84px; z-index: 2147483647; width: 280px; padding: 14px 16px;
+      border-radius: 10px; background: #1d2b24; color: #fff; font-size: 15px; line-height: 1.45;
+      box-shadow: 0 6px 24px rgba(0,0,0,.3); }
+    .tip[hidden] { display: none; }
+    .tip::after { content: ""; position: absolute; right: 40px; bottom: -8px; border: 8px solid transparent;
+      border-bottom: 0; border-top-color: #1d2b24; }
+    .tip p { margin: 0 0 10px; }
+    .tip button { padding: 6px 12px; border: 0; border-radius: 6px; background: #fff; color: #1d2b24;
+      font-size: 14px; font-weight: 600; cursor: pointer; }
+    @media (prefers-reduced-motion: no-preference) {
+      .fab.attn { animation: pulse 1s ease-out 3; }
+      @keyframes pulse {
+        0% { transform: scale(1); box-shadow: 0 4px 14px rgba(0,0,0,.25), 0 0 0 0 rgba(232,164,0,1); }
+        30% { transform: scale(1.08); }
+        100% { transform: scale(1); box-shadow: 0 4px 14px rgba(0,0,0,.25), 0 0 0 18px rgba(232,164,0,0); }
+      }
+    }
   `;
   const host = document.createElement('div');
   const sh = host.attachShadow({ mode: 'open' });
   sh.innerHTML = `<style>${UI_STYLE}</style>
+    <div class="tip" id="kn-tip" hidden><p>Hier übernimmst du deine gemerkten Kleinanzeigen auf nebenan.de.</p><button type="button">Verstanden</button></div>
     <button type="button" class="fab" aria-expanded="false" aria-controls="kn-panel"></button>
     <section class="panel" id="kn-panel" aria-labelledby="kn-h" hidden>
       <div class="head">
@@ -509,7 +529,7 @@
       </div>
       <button type="button" class="main"></button>
       <label class="opt"><input type="checkbox" class="auto"> Nach dem Abhaken automatisch die nächste übernehmen</label>
-      <div class="status" role="status" aria-live="polite">Ich fülle das Formular aus. Du prüfst, klickst auf „Erstellen“ und hakst die Anzeige danach hier ab.</div>
+      <div class="status" role="status" aria-live="polite"></div>
       <button type="button" class="donebtn" hidden></button>
       <div class="report" hidden>
         <button type="button" class="link diag">Fehlerinfo kopieren</button>
@@ -547,16 +567,56 @@
     $('.panel').hidden = !show;
     $('.fab').setAttribute('aria-expanded', String(show));
   }
-  const setStatus = (msg) => { $('.status').textContent = msg; showPanel(true); };
-  $('.fab').onclick = () => showPanel($('.panel').hidden);
+  const setStatus = (msg) => { $('.status').textContent = msg; hideTip(); showPanel(true); };
+  $('.fab').onclick = () => { hideTip(); showPanel($('.panel').hidden); };
+  // Beim ersten Mal (sobald es offene Anzeigen gibt): Sprechblase am Knopf
+  let tipShown = false;
+  async function maybeTip(open) {
+    if (tipShown || !open || !$('.panel').hidden) return;
+    const { hintsSeen = {} } = await chrome.storage.local.get('hintsSeen');
+    if (hintsSeen.nebenan) return;
+    tipShown = true;
+    $('.tip').hidden = false;
+    $('.fab').classList.add('attn');
+    $('.fab').setAttribute('aria-describedby', 'kn-tip');
+  }
+  async function hideTip() {
+    if ($('.tip').hidden) return;
+    $('.tip').hidden = true;
+    $('.fab').classList.remove('attn');
+    $('.fab').removeAttribute('aria-describedby');
+    const { hintsSeen = {} } = await chrome.storage.local.get('hintsSeen');
+    chrome.storage.local.set({ hintsSeen: { ...hintsSeen, nebenan: true } });
+  }
+  $('.tip button').onclick = () => { hideTip(); $('.fab').focus(); };
   $('.close').onclick = () => { showPanel(false); $('.fab').focus(); };
   sh.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !$('.panel').hidden) { showPanel(false); $('.fab').focus(); }
   });
   let running = false;
+  let openCount = 0;
   function setRunning(on) {
     running = on;
     setLabel($('.main'), on ? 'Abbrechen' : 'Nächste Anzeige übernehmen', on ? '■' : '▶');
+    syncMain();
+  }
+  // Ohne offene Anzeigen gibt es nichts zu übernehmen: Hauptknopf und Option ausblenden.
+  // Die Statusbox erklärt dann, warum – außer sie zeigt gerade eine Meldung zu einer Aktion.
+  const INTRO = 'Ich fülle das Formular aus. Du prüfst, klickst auf „Erstellen“ und hakst die Anzeige danach hier ab.';
+  let emptyMsg = '';
+  function syncMain(total) {
+    const nothing = !openCount && !running;
+    if (nothing && document.activeElement === host && sh.activeElement === $('.main')) $('.fab').focus();
+    $('.main').hidden = nothing;
+    $('.opt').hidden = !openCount;
+    if (total === undefined) return;
+    const st = $('.status');
+    const shown = st.textContent;
+    const next = !nothing ? INTRO
+      : total ? MSG_ALL_DONE : MSG_NONE;
+    // Nur die eigenen Standardtexte ersetzen, keine Meldungen wie „2 Anzeigen entfernt.“
+    if (!shown || shown === INTRO || shown === emptyMsg) st.textContent = next;
+    emptyMsg = nothing ? next : '';
   }
   setRunning(false);
   $('.main').onclick = () => (running ? cancel() : prepareNext());
@@ -567,7 +627,7 @@
     if (!n || !confirm(`Alle ${n} gemerkten Anzeigen aus der Liste entfernen?\nAuf kleinanzeigen.de und nebenan.de bleibt alles, wie es ist. Zum erneuten Übernehmen müsstest du sie auf kleinanzeigen.de wieder auswählen.`)) return;
     cancel(`${n === 1 ? '1 Anzeige' : `${n} Anzeigen`} entfernt.`);
     await chrome.storage.local.set({ ads: [] });
-    $('.main').focus();
+    $('.fab').focus();
   };
   getAuto().then((v) => { $('.auto').checked = v; });
 
@@ -581,11 +641,13 @@
   async function render() {
     const ads = await getAds();
     const open = ads.filter((a) => !a.postedAt).length;
+    openCount = open;
+    syncMain(ads.length);
     setLabel($('.fab'), `Kleinanzeigen: ${open} offen`, '📋');
+    maybeTip(open);
     const list = $('.list');
     list.replaceChildren();
-    $('.clear').hidden = !ads.length;
-    if (!ads.length) list.append(el('li', 'm', 'Noch nichts gemerkt. Auf kleinanzeigen.de unter „Meine Anzeigen" auf „Anzeigen für nebenan.de auswählen" klicken.'));
+    $('.lhead').hidden = !ads.length; // leere Liste: die Statusbox erklärt schon alles
     const btn = (text, label, onclick, cls = 's') => {
       const b = el('button', cls, text);
       b.type = 'button';

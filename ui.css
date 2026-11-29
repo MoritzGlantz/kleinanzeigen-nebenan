@@ -15,6 +15,32 @@
 }
 /* Leer = unsichtbar, bleibt aber im Dokument, damit Screenreader neue Meldungen ansagen */
 .kn-toast:empty { padding: 0; box-shadow: none; background: transparent; }
+/* Einmaliger Hinweis über dem Knopf */
+.kn-tip {
+  position: fixed; right: 20px; bottom: 84px; z-index: 2147483647; width: 280px; box-sizing: border-box;
+  margin: 0; padding: 14px 16px; border-radius: 10px; background: #1d2b24; color: #fff;
+  font: 15px/1.45 system-ui, sans-serif; text-align: left; box-shadow: 0 6px 24px rgba(0,0,0,.3);
+}
+.kn-tip::after {
+  content: ""; position: absolute; right: 40px; bottom: -8px; border: 8px solid transparent; border-bottom: 0;
+  border-top-color: #1d2b24;
+}
+.kn-tip p { margin: 0 0 10px; padding: 0; color: #fff; font: inherit; }
+.kn-tip button {
+  padding: 6px 12px; border: 0; border-radius: 6px; background: #fff; color: #1d2b24;
+  font: 600 14px/1.2 system-ui, sans-serif; cursor: pointer;
+}
+.kn-tip button:focus-visible { outline: 3px solid #e8a400; outline-offset: 2px; }
+/* Pulsieren beim ersten Hinweis: 3 × 1 s, dann Ruhe (nicht bei „weniger Bewegung“) */
+@media (prefers-reduced-motion: no-preference) {
+  .kn-fab.kn-attn { animation: kn-pulse 1s ease-out 3; }
+  @keyframes kn-pulse {
+    0% { transform: scale(1); box-shadow: 0 4px 14px rgba(0,0,0,.25), 0 0 0 0 rgba(232,164,0,1); }
+    30% { transform: scale(1.08); }
+    100% { transform: scale(1); box-shadow: 0 4px 14px rgba(0,0,0,.25), 0 0 0 18px rgba(232,164,0,0); }
+  }
+}
 @media (max-width: 480px) {
+  .kn-tip { right: 12px; left: 12px; width: auto; }
   .kn-fab, .kn-toast { right: 12px; left: 12px; max-width: none; }
 }

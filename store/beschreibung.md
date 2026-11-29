@@ -33,6 +33,7 @@ Was die Erweiterung kann
 • Alle Bilder werden in voller Größe übernommen.
 • „Zu verschenken“ wird erkannt und bei nebenan.de als Verschenken eingetragen.
 • Eine Liste zeigt, welche Anzeigen schon auf nebenan.de online sind.
+• Alles geht auch über das Symbol in der Browserleiste.
 • Bedienbar mit Tastatur und Screenreader.
 
 Deine Daten
